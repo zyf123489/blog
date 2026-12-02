@@ -1,0 +1,107 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import banner from '../assets/blog/hydrangea.webp';
+import { site } from '../config/site';
+
+export const prerender = true;
+
+const { name, description } = site;
+const updates = [
+	{
+		date: '2026-12-02',
+		paragraphs: [
+			'你好，我是 Atlas。这里放一些开发笔记，也记下平时读到、看到的东西。',
+			'今天把博客的外观整理了一遍，选了这张蓝色绣球花当横幅。以后有几句话想记下来，就放在这里。',
+		],
+		photo: { src: banner.src, alt: '近处的蓝色绣球花' },
+	},
+	{
+		date: '2026-11-26',
+		paragraphs: ['把从 Markdown 搭博客的过程写成了一篇笔记。最先跑通的是这一步：新建一个文件，保存后就能看到页面。'],
+		link: { label: '从一份 Markdown 开始搭博客', href: '/blog/starting-with-astro/' },
+	},
+	{
+		date: '2026-11-20',
+		paragraphs: ['周末翻了翻以前的读书摘记。有些句子已经忘了，但旁边随手写下的两三句话，反而能让我想起当时在琢磨什么。'],
+	},
+];
+
+const displayDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BlogLayout title="动态" active="home">
+	<header class="blog-hero" data-blog-hero>
+		<div class="blog-hero-art">
+			<img src={banner.src} alt="" width={banner.width} height={banner.height} fetchpriority="high" />
+		</div>
+		<div class="blog-hero-byline">
+			<div>
+				<h1>{name} 的博客</h1>
+				<p>{description}</p>
+			</div>
+			<span class="blog-avatar" aria-hidden="true">{name.charAt(0)}</span>
+		</div>
+		<button type="button" class="blog-hero-motion" aria-label="播放封面倾斜效果" hidden></button>
+	</header>
+	<section class="blog-feed" aria-label="最近动态">
+		{updates.map(({ date, paragraphs, photo, link }) => (
+			<article class="blog-feed-entry">
+				<header class="blog-author">
+					<span class="blog-avatar" aria-hidden="true">{name.charAt(0)}</span>
+					<div>
+						<span>{name}</span>
+						<time datetime={date}>{displayDate.format(new Date(date))}</time>
+					</div>
+				</header>
+				<div class="blog-feed-copy">
+					{paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+					{photo && <img class="blog-feed-photo" src={photo.src} width="120" height="120" alt={photo.alt} />}
+					{link && <a class="blog-feed-link" href={link.href}><span data-blog-post-title={link.href}>{link.label}</span> <span aria-hidden="true">→</span></a>}
+				</div>
+			</article>
+		))}
+		<a class="blog-all-posts" href="/blog/">查看全部文章 <span aria-hidden="true">→</span></a>
+	</section>
+</BlogLayout>
+
+<script>
+	const hero = document.querySelector<HTMLElement>('[data-blog-hero]');
+	const art = hero?.querySelector<HTMLElement>('.blog-hero-art');
+	const control = hero?.querySelector<HTMLButtonElement>('.blog-hero-motion');
+	if (hero && art && control) {
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+		let tilt: Animation | undefined;
+		const resetTilt = () => hero.removeAttribute('data-hero-hover');
+		const syncMotion = () => {
+			control.hidden = reducedMotion.matches;
+			resetTilt();
+			tilt?.cancel();
+		};
+		syncMotion();
+		reducedMotion.addEventListener('change', syncMotion);
+
+		control.addEventListener('pointermove', (event) => {
+			if (event.pointerType === 'touch' || reducedMotion.matches) return;
+			const rect = control.getBoundingClientRect();
+			const x = (event.clientX - rect.left) / rect.width;
+			const y = (event.clientY - rect.top) / rect.height;
+			hero.style.setProperty('--hero-pitch', `${(0.5 - y) * 12}deg`);
+			hero.style.setProperty('--hero-yaw', `${(x - 0.5) * 9}deg`);
+			hero.style.setProperty('--hero-light-x', `${x * 100}%`);
+			hero.style.setProperty('--hero-light-y', `${y * 100}%`);
+			hero.setAttribute('data-hero-hover', '');
+		});
+		control.addEventListener('pointerleave', resetTilt);
+
+		control.addEventListener('click', () => {
+			if (reducedMotion.matches) return;
+			tilt?.cancel();
+			const resting = getComputedStyle(art).transform;
+			tilt = art.animate([
+				{ transform: resting },
+				{ transform: 'perspective(1600px) scale(1.1) rotateX(7deg) rotateY(-5deg)', offset: 0.46 },
+				{ transform: resting },
+			], { duration: 520, easing: 'ease-in-out' });
+		});
+	}
+</script>

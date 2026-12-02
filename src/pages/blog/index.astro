@@ -1,0 +1,119 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getBlogPosts, toDateString, blogPostUrl } from '../../utils/blog';
+import { getEntryTitle } from '../../utils/content';
+
+export const prerender = true;
+
+const posts = await getBlogPosts();
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+const groups = new Map<string, typeof posts>();
+
+for (const post of posts) {
+	const year = toDateString(post.data.pubDate).slice(0, 4);
+	const group = groups.get(year);
+	if (group) group.push(post);
+	else groups.set(year, [post]);
+}
+---
+
+<BlogLayout title="技术文章" active="archive">
+	<div class="blog-archive" data-archive>
+		<h1 class="blog-visually-hidden">技术文章</h1>
+		<div class="blog-filters" aria-label="按标签筛选" role="group" hidden>
+			<button type="button" data-tag="" aria-pressed="true">全部</button>
+			{tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{tag}</button>)}
+		</div>
+		<div class="blog-timeline">
+			{[...groups].map(([year, entries]) => (
+				<section data-year aria-label={`${year} 年`}>
+					<h2 class="blog-year">
+						<span>{year}</span><i aria-hidden="true"></i><span class="blog-year-count" data-year-count>{entries.length} 篇文章</span>
+					</h2>
+					<ul>
+						{entries.map((post) => {
+							const url = blogPostUrl(post);
+							const title = getEntryTitle(post);
+							const date = toDateString(post.data.pubDate);
+							const platforms = post.data.platformLinks;
+							return (
+								<li class="blog-timeline-row" data-tags={JSON.stringify(post.data.tags)}>
+									<a class="blog-timeline-post" href={url}>
+										<time datetime={date}>{date.slice(5)}</time>
+										<span class="blog-dot" aria-hidden="true"></span>
+										<span class="blog-post-title" data-blog-post-title={url}>{title}</span>
+									</a>
+									{platforms?.length ? (
+											<div class="blog-platform-links" role="group" aria-label={`${title} · 平台链接`}>
+											{platforms.map(({ label, url: platformUrl }) => (
+													<a href={platformUrl} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>
+											))}
+										</div>
+									) : <span class="blog-row-tags">{post.data.tags.join(' · ')}</span>}
+								</li>
+							);
+						})}
+					</ul>
+				</section>
+			))}
+		</div>
+	</div>
+</BlogLayout>
+
+<script>
+	const archive = document.querySelector('[data-archive]');
+	const filters = archive?.querySelector<HTMLElement>('.blog-filters');
+	const timeline = archive?.querySelector<HTMLElement>('.blog-timeline');
+	if (archive && filters && timeline) {
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+		let filterAnimation: Animation | undefined;
+		const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-tag]')];
+		const groups = [...archive.querySelectorAll<HTMLElement>('[data-year]')].map((section) => ({
+			section,
+			count: section.querySelector('[data-year-count]')!,
+			rows: [...section.querySelectorAll<HTMLElement>('[data-tags]')].map((row) => ({
+				row,
+				tags: JSON.parse(row.dataset.tags ?? '[]') as string[],
+			})),
+		}));
+
+		function applyFilter(tag: string) {
+			for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.tag === tag));
+			for (const { section, count, rows } of groups) {
+				let visible = 0;
+				for (const { row, tags } of rows) {
+					row.hidden = Boolean(tag) && !tags.includes(tag);
+					if (!row.hidden) visible += 1;
+				}
+				count.textContent = `${visible} 篇文章`;
+				section.hidden = visible === 0;
+			}
+		}
+
+		const applyFromUrl = () => {
+			const tag = new URL(location.href).searchParams.get('tag') || '';
+			applyFilter(buttons.some((button) => button.dataset.tag === tag) ? tag : '');
+		};
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				const tag = button.dataset.tag ?? '';
+				const url = new URL(location.href);
+				if (tag) url.searchParams.set('tag', tag);
+				else url.searchParams.delete('tag');
+				if (url.href === location.href) return;
+				history.pushState(null, '', url);
+				applyFilter(tag);
+				filterAnimation?.cancel();
+				if (!reducedMotion.matches) {
+					filterAnimation = timeline.animate(
+						[{ opacity: 0.6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+						{ duration: 180, easing: 'ease-out' },
+					);
+				}
+			});
+		}
+		window.addEventListener('popstate', applyFromUrl);
+		applyFromUrl();
+		filters.hidden = false;
+	}
+</script>

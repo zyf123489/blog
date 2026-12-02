@@ -1,0 +1,25 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getProjects, toDateString, projectUrl } from '../../utils/blog';
+
+export const prerender = true;
+
+const projects = (await getProjects()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BlogLayout title="项目" active="projects">
+	<section class="blog-section">
+		<h1>项目</h1>
+		{projects.length > 0 ? (
+			<ul class="blog-projects">
+				{projects.map((project) => (
+					<li>
+						<h2><a href={projectUrl(project)}>{project.data.title}</a></h2>
+						<time datetime={toDateString(project.data.date)}>{toDateString(project.data.date)}</time>
+						<p>{project.data.description}</p>
+					</li>
+				))}
+			</ul>
+		) : <p>暂未发布项目。</p>}
+	</section>
+</BlogLayout>

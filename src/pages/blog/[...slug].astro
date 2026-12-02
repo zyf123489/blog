@@ -1,0 +1,50 @@
+---
+import { render } from 'astro:content';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getBlogPosts, toDateString, blogPostUrl } from '../../utils/blog';
+import { getEntryTitle } from '../../utils/content';
+import { formatReadingStats, getReadingStats } from '../../utils/reading-stats';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+	return (await getBlogPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const title = getEntryTitle(post);
+const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' }).format(post.data.pubDate);
+const stats = formatReadingStats(getReadingStats(post.body), 'zh');
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const archiveUrl = '/blog/';
+---
+
+<BlogLayout title={title} active="archive">
+	<article class="blog-reader">
+		<div class="blog-reader-header">
+			<a class="blog-back" href={archiveUrl}><span aria-hidden="true">←</span> 全部文章</a>
+			<header class="blog-article-heading">
+				<h1 data-blog-post-title={blogPostUrl(post)}>{title}</h1>
+				<div class="blog-article-meta">
+					<time datetime={toDateString(post.data.pubDate)}>{date}</time>
+					<span>{stats.readingTime}</span>
+				</div>
+				{post.data.tags.length > 0 && (
+					<ul class="blog-article-tags" aria-label="文章标签">
+						{post.data.tags.map((tag) => <li><a href={`${archiveUrl}?${new URLSearchParams({ tag })}`}>{tag}</a></li>)}
+					</ul>
+				)}
+			</header>
+		</div>
+		{toc.length > 0 && (
+			<nav class="blog-toc" aria-label="文章目录">
+				<h2>目录</h2>
+				<ul>
+					{toc.map(({ slug, text, depth }) => <li class:list={[{ 'blog-toc-nested': depth === 3 }]}><a href={`#${slug}`}>{text}</a></li>)}
+				</ul>
+			</nav>
+		)}
+		<div class="blog-prose"><Content /></div>
+	</article>
+</BlogLayout>

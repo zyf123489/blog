@@ -1,0 +1,13 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import { site } from '../config/site';
+---
+
+<BlogLayout title="关于我" active="about">
+	<section class="blog-section">
+		<h1>关于我</h1>
+		<div class="blog-prose">
+			{site.about.map((paragraph) => <p>{paragraph}</p>)}
+		</div>
+	</section>
+</BlogLayout>
