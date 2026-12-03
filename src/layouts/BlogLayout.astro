@@ -103,21 +103,25 @@ const nav = [
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 		const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : preference.matches;
 		const syncButton = () => button.setAttribute('aria-pressed', String(isDark()));
+		type Theme = 'light' | 'dark';
+		let reveal: { theme: Theme; stop: () => void } | undefined;
+		const applyTheme = (theme: Theme) => {
+			root.dataset.theme = theme;
+			syncButton();
+			try {
+				localStorage.setItem('atlas-blog-theme', theme);
+			} catch {}
+		};
+
 		button.hidden = false;
 		syncButton();
 		preference.addEventListener('change', syncButton);
 		button.addEventListener('click', () => {
-			if (root.hasAttribute('data-blog-theme-transition')) return;
-			const theme = isDark() ? 'light' : 'dark';
-			const applyTheme = () => {
-				root.dataset.theme = theme;
-				try {
-					localStorage.setItem('atlas-blog-theme', theme);
-				} catch {}
-				syncButton();
-			};
-			if (reducedMotion.matches || !document.startViewTransition) {
-				applyTheme();
+			const dark = reveal ? reveal.theme === 'dark' : isDark();
+			const theme = dark ? 'light' : 'dark';
+			if (reveal || reducedMotion.matches || !document.startViewTransition) {
+				reveal?.stop();
+				applyTheme(theme);
 				return;
 			}
 
@@ -125,16 +129,32 @@ const nav = [
 			const x = rect.left + rect.width / 2;
 			const y = rect.top + rect.height / 2;
 			const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-			root.setAttribute('data-blog-theme-transition', '');
-			const transition = document.startViewTransition(applyTheme);
-			void transition.ready.then(() => {
-				root.animate([
-					{ clipPath: `circle(0px at ${x}px ${y}px)` },
-					{ clipPath: `circle(${radius}px at ${x}px ${y}px)` },
-				], { duration: 520, easing: 'cubic-bezier(.22, .75, .25, 1)', pseudoElement: '::view-transition-new(root)', fill: 'both' });
-			}).catch(() => transition.skipTransition());
-			const clear = () => root.removeAttribute('data-blog-theme-transition');
-			void transition.finished.then(clear, clear);
+			root.style.setProperty('--blog-theme-origin', `${x}px ${y}px`);
+			root.style.setProperty('--blog-theme-radius', `${radius}px`);
+			root.dataset.blogThemeReveal = '';
+
+			const transition = document.startViewTransition(() => {
+				if (reveal === current) applyTheme(theme);
+			});
+			const finish = () => {
+				if (reveal !== current) return;
+				reveal = undefined;
+				window.clearTimeout(timeout);
+				delete root.dataset.blogThemeReveal;
+				root.style.removeProperty('--blog-theme-origin');
+				root.style.removeProperty('--blog-theme-radius');
+			};
+			const current = {
+				theme,
+				stop() {
+					finish();
+					transition.skipTransition();
+				},
+			};
+			reveal = current;
+			// Release the transition if the browser is slow to render its snapshots.
+			const timeout = window.setTimeout(() => transition.skipTransition(), 450);
+			void transition.finished.then(finish, finish);
 		});
 	}
 </script>
