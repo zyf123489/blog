@@ -1,4 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
+import avatar from '../assets/blog/avatar.jpg';
+import BlogAvatar from '../components/BlogAvatar.astro';
 import { site } from '../config/site';
 import '../styles/blog.css';
 
@@ -8,7 +11,8 @@ interface Props {
 }
 
 const { title, active } = Astro.props;
-const { name, description } = site;
+const { description } = site;
+const favicon = await getImage({ src: avatar, width: 32, height: 32, format: 'png' });
 const nav = [
 	{ id: 'home', label: '动态', href: '/', icon: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M9 21v-7h6v7' },
 	{ id: 'archive', label: '技术文章', href: '/blog/', icon: 'M6 3h9l4 4v14H5V3z M14 3v5h5 M8 12h8 M8 16h8' },
@@ -23,8 +27,8 @@ const nav = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>{title} | {name} 的博客</title>
+		<link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
+		<title>{title} | {site.title}</title>
 		<script is:inline>
 			try {
 				const saved = localStorage.getItem('atlas-blog-theme');
@@ -63,12 +67,12 @@ const nav = [
 	</head>
 	<body>
 		<a class="blog-skip" href="#blog-main">跳到内容</a>
-		<div class="blog-shell">
+		<div class:list={['blog-shell', { 'blog-shell-home': active === 'home' }]}>
 			<aside class="blog-sidebar">
 				<div class="blog-brand-row">
 					<a class="blog-brand" href="/">
-						<span class="blog-avatar" aria-hidden="true">{name.charAt(0)}</span>
-						<span>{name} 的博客</span>
+						<BlogAvatar />
+						<span>{site.title}</span>
 					</a>
 					<button type="button" class="blog-theme" data-blog-theme aria-label="切换明暗主题" aria-pressed="false" hidden>
 						<svg class="blog-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" /></svg>
@@ -83,10 +87,6 @@ const nav = [
 						</a>
 					))}
 				</nav>
-				<section class="blog-sidebar-about" aria-label="关于这个博客">
-					<p>关于这个博客</p>
-					<span>开发笔记、阅读摘记和项目回顾。</span>
-				</section>
 			</aside>
 			<main id="blog-main" class="blog-main">
 				<slot />

@@ -18,6 +18,12 @@ for (const post of posts) {
 ---
 
 <BlogLayout title="技术文章" active="archive">
+	{posts.length === 0 ? (
+		<section class="blog-section">
+			<h1>技术文章</h1>
+			<p>暂未发布文章。</p>
+		</section>
+	) : (
 	<div class="blog-archive" data-archive>
 		<h1 class="blog-visually-hidden">技术文章</h1>
 		<div class="blog-filters" aria-label="按标签筛选" role="group" hidden>
@@ -58,6 +64,7 @@ for (const post of posts) {
 			))}
 		</div>
 	</div>
+	)}
 </BlogLayout>
 
 <script>
