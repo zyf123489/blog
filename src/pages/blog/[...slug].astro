@@ -23,16 +23,24 @@ const archiveUrl = '/blog/';
 <BlogLayout title={title} active="archive">
 	<article class="blog-reader">
 		<div class="blog-reader-header">
-			<a class="blog-back" href={archiveUrl}><span aria-hidden="true">←</span> 全部文章</a>
+			<a class="blog-back" href={archiveUrl}>
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+				<span>全部文章</span>
+			</a>
 			<header class="blog-article-heading">
 				<h1 data-blog-post-title={blogPostUrl(post)}>{title}</h1>
 				<div class="blog-article-meta">
 					<time datetime={toDateString(post.data.pubDate)}>{date}</time>
+					<span aria-hidden="true">·</span>
 					<span>{stats.readingTime}</span>
 				</div>
 				{post.data.tags.length > 0 && (
 					<ul class="blog-article-tags" aria-label="文章标签">
-						{post.data.tags.map((tag) => <li><a href={`${archiveUrl}?${new URLSearchParams({ tag })}`}>{tag}</a></li>)}
+						{post.data.tags.map((tag) => (
+							<li>
+								<a href={`${archiveUrl}?${new URLSearchParams({ tag })}`}>#{tag}</a>
+							</li>
+						))}
 					</ul>
 				)}
 			</header>
@@ -41,7 +49,11 @@ const archiveUrl = '/blog/';
 			<nav class="blog-toc" aria-label="文章目录">
 				<h2>目录</h2>
 				<ul>
-					{toc.map(({ slug, text, depth }) => <li class:list={[{ 'blog-toc-nested': depth === 3 }]}><a href={`#${slug}`}>{text}</a></li>)}
+					{toc.map(({ slug, text, depth }) => (
+						<li class:list={[{ 'blog-toc-nested': depth === 3 }]}>
+							<a href={`#${slug}`}>{text}</a>
+						</li>
+					))}
 				</ul>
 			</nav>
 		)}

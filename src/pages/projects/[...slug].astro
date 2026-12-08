@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { site } from '../../config/site';
-import { getProjects } from '../../utils/blog';
+import { getProjects, toDateString } from '../../utils/blog';
 
 export const prerender = true;
 
@@ -12,22 +12,49 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, url, repo } = project.data;
+const { title, description, date, role, url, repo } = project.data;
 const { projectLabels } = site;
+const dateStr = toDateString(date);
 ---
 
 <BlogLayout title={title} active="projects">
-	<article class="blog-section">
-		<a class="blog-back" href="/projects/"><span aria-hidden="true">←</span> 全部项目</a>
-		<h1>{title}</h1>
+	<article class="blog-reader">
+		<div class="blog-reader-header">
+			<a class="blog-back" href="/projects/">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+				<span>全部项目</span>
+			</a>
+			<header class="blog-article-heading">
+				<h1>{title}</h1>
+				<div class="blog-article-meta">
+					<time datetime={dateStr}>{dateStr}</time>
+					{role && (
+						<>
+							<span aria-hidden="true">·</span>
+							<span>{role}</span>
+						</>
+					)}
+				</div>
+				{(url || repo) && (
+					<div class="blog-project-links blog-project-detail-links">
+						{url && (
+							<a href={url} target="_blank" rel="noopener noreferrer">
+								<span>{projectLabels.live}</span>
+								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+							</a>
+						)}
+						{repo && (
+							<a href={repo} target="_blank" rel="noopener noreferrer">
+								<span>{projectLabels.repo}</span>
+								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+							</a>
+						)}
+					</div>
+				)}
+			</header>
+		</div>
 		<div class="blog-prose">
 			<p>{description}</p>
-			{(url || repo) && (
-				<p class="blog-project-links">
-					{url && <a href={url} target="_blank" rel="noopener noreferrer">{projectLabels.live}</a>}
-					{repo && <a href={repo} target="_blank" rel="noopener noreferrer">{projectLabels.repo}</a>}
-				</p>
-			)}
 			<Content />
 		</div>
 	</article>

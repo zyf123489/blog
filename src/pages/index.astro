@@ -1,7 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { getImage, Image } from 'astro:assets';
-import BlogAvatar from '../components/BlogAvatar.astro';
 import BlogPhotoViewer from '../components/BlogPhotoViewer.astro';
 import BlogLayout from '../layouts/BlogLayout.astro';
 import banner from '../assets/blog/rem-banner-v2.png';
@@ -20,7 +19,7 @@ import { getEntryTitle } from '../utils/content';
 
 export const prerender = true;
 
-const { name, description } = site;
+const { description } = site;
 const recentPosts = (await getBlogPosts()).slice(0, 4);
 interface Update {
 	date: string;
@@ -48,9 +47,9 @@ const updates: Update[] = [
 	},
 ];
 
-const displayDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'UTC' });
 const feed = await Promise.all(updates.map(async (update) => ({
 	...update,
+	formattedDate: update.date.replaceAll('-', ' · '),
 	photos: await Promise.all((update.photos ?? []).map(async (photo) => {
 		const fullPhoto = await getImage({ src: photo.src, format: 'webp', quality: 85 });
 		return { ...photo, fullSrc: fullPhoto.src };
@@ -59,86 +58,87 @@ const feed = await Promise.all(updates.map(async (update) => ({
 ---
 
 <BlogLayout title="动态" active="home">
-	<header class="blog-hero" data-blog-hero>
-		<div class="blog-hero-art">
-			<Image
-				src={banner}
-				alt=""
-				widths={[640, 1280, 1600, banner.width]}
-				sizes="(width < 768px) max(600px, 100vw), max(600px, calc(100vw - 360px))"
-				loading="eager"
-				fetchpriority="high"
-			/>
-		</div>
-		<div class="blog-hero-byline">
-			<div>
-				<h1>{site.title}</h1>
-				<p>{description}</p>
+	<h1 class="blog-visually-hidden">{site.title}</h1>
+	<section class="blog-opening" aria-label="站点封面与简介">
+		<div class="blog-hero" data-blog-hero>
+			<div class="blog-hero-art">
+				<Image
+					src={banner}
+					alt=""
+					widths={[640, 1024, 1360, banner.width]}
+					sizes="(width < 740px) calc(100vw - 40px), 680px"
+					loading="eager"
+					fetchpriority="high"
+				/>
 			</div>
-			<BlogAvatar />
+			<button type="button" class="blog-hero-motion" aria-label="播放封面倾斜光影效果" hidden></button>
 		</div>
-		<button type="button" class="blog-hero-motion" aria-label="播放封面倾斜效果" hidden></button>
-	</header>
-	<div class:list={['blog-home', { 'blog-home-with-recent': recentPosts.length > 0 }]}>
-		<section class="blog-feed" aria-label="最近动态">
-			{updates.length === 0 && <p class="blog-feed-empty">暂无动态。</p>}
-			{feed.map(({ date, paragraphs, photo, photos, link }) => (
-				<article class="blog-feed-entry">
-					<header class="blog-author">
-						<BlogAvatar />
-						<div>
-							<span>{name}</span>
-							<time datetime={date}>{displayDate.format(new Date(date))}</time>
-						</div>
-					</header>
-					<div class="blog-feed-copy" data-photo-gallery>
-						{paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-						{photo && (
-							<a class="blog-feed-photo" href={photo.src} data-photo-link>
-								<img src={photo.src} width="120" height="120" alt={photo.alt} />
+		<p class="blog-intro">{description}</p>
+	</section>
+
+	<section class="blog-feed" aria-label="最近动态">
+		{updates.length === 0 && <p class="blog-empty-note">暂无动态。</p>}
+		{feed.map(({ date, formattedDate, paragraphs, photo, photos, link }) => (
+			<article class="blog-feed-entry">
+				<time class="blog-entry-date" datetime={date}>{formattedDate}</time>
+				<div class="blog-feed-copy" data-photo-gallery>
+					{paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+					{photo && (
+						<a class="blog-feed-photo" href={photo.src} data-photo-link>
+							<img src={photo.src} width="132" height="132" alt={photo.alt} />
+						</a>
+					)}
+					{photos.length > 0 && (
+						<ul class="blog-feed-gallery" role="list" aria-label="动态照片">
+							{photos.map(({ src, alt, fullSrc }) => (
+								<li>
+									<a href={fullSrc} data-photo-link>
+										<Image src={src} alt={alt} width={360} format="webp" />
+									</a>
+								</li>
+							))}
+						</ul>
+					)}
+					{link && (
+						<a class="blog-feed-link" href={link.href}>
+							<span data-blog-post-title={link.href}>{link.label}</span>
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+						</a>
+					)}
+				</div>
+			</article>
+		))}
+	</section>
+
+	{recentPosts.length > 0 && (
+		<section class="blog-recent" aria-labelledby="blog-recent-heading">
+			<header class="blog-recent-header">
+				<h2 id="blog-recent-heading">最近文章</h2>
+				<a class="blog-inline-action" href="/blog/">
+					<span>全部文章</span>
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+				</a>
+			</header>
+			<ul class="blog-recent-list">
+				{recentPosts.map((post) => {
+					const date = toDateString(post.data.pubDate);
+					const url = blogPostUrl(post);
+					return (
+						<li>
+							<a href={url}>
+								<div class="blog-recent-row">
+									<h3 data-blog-post-title={url}>{getEntryTitle(post)}</h3>
+									<time datetime={date}>{date}</time>
+								</div>
+								{post.data.description && <p>{post.data.description}</p>}
 							</a>
-						)}
-						{photos.length > 0 && (
-							<ul class="blog-feed-gallery" role="list" aria-label="动态照片">
-								{photos.map(({ src, alt, fullSrc }) => (
-									<li>
-										<a href={fullSrc} data-photo-link>
-											<Image src={src} alt={alt} width={360} format="webp" />
-										</a>
-									</li>
-								))}
-							</ul>
-						)}
-						{link && <a class="blog-feed-link" href={link.href}><span data-blog-post-title={link.href}>{link.label}</span> <span aria-hidden="true">→</span></a>}
-					</div>
-				</article>
-			))}
+						</li>
+					);
+				})}
+			</ul>
 		</section>
-		{recentPosts.length > 0 && (
-			<section class="blog-recent" aria-labelledby="blog-recent-heading">
-				<header class="blog-recent-header">
-					<h2 id="blog-recent-heading">最近文章</h2>
-					<a class="blog-all-posts" href="/blog/">全部文章 <span aria-hidden="true">→</span></a>
-				</header>
-				<ul class="blog-recent-list">
-					{recentPosts.map((post) => {
-						const date = toDateString(post.data.pubDate);
-						return (
-							<li>
-								<a href={blogPostUrl(post)}>
-									<div class="blog-recent-title">
-										<h3>{getEntryTitle(post)}</h3>
-										<time datetime={date}>{date}</time>
-									</div>
-									{post.data.description && <p>{post.data.description}</p>}
-								</a>
-							</li>
-						);
-					})}
-				</ul>
-			</section>
-		)}
-	</div>
+	)}
+
 	{updates.some(({ photo, photos }) => photo || photos?.length) && <BlogPhotoViewer />}
 </BlogLayout>
 
@@ -148,9 +148,61 @@ const feed = await Promise.all(updates.map(async (update) => ({
 	const control = hero?.querySelector<HTMLButtonElement>('.blog-hero-motion');
 	if (hero && art && control) {
 		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-		const perspectiveFor = (width: number) => Math.max(1000, width * 1.65);
+		const perspectiveFor = (width: number) => Math.max(960, width * 1.6);
 		let tilt: Animation | undefined;
-		const resetTilt = () => hero.removeAttribute('data-hero-hover');
+		let frameId = 0;
+		let hovering = false;
+		let targetX = 0.5;
+		let targetY = 0.5;
+		let currentX = 0.5;
+		let currentY = 0.5;
+		let widthCache = control.clientWidth || 680;
+
+		const applyFrame = (x: number, y: number) => {
+			hero.style.setProperty('--hero-perspective', `${perspectiveFor(widthCache)}px`);
+			hero.style.setProperty('--hero-shift-x', `${(0.5 - x) * 4.2}%`);
+			hero.style.setProperty('--hero-shift-y', `${(0.5 - y) * 7.5}%`);
+			hero.style.setProperty('--hero-pitch', `${(0.5 - y) * 15}deg`);
+			hero.style.setProperty('--hero-yaw', `${(x - 0.5) * 11.5}deg`);
+			hero.style.setProperty('--hero-light-x', `${x * 100}%`);
+			hero.style.setProperty('--hero-light-y', `${y * 100}%`);
+		};
+
+		const tick = () => {
+			const ease = hovering ? 0.14 : 0.1;
+			currentX += (targetX - currentX) * ease;
+			currentY += (targetY - currentY) * ease;
+			applyFrame(currentX, currentY);
+
+			const settled = Math.abs(targetX - currentX) < 0.0008 && Math.abs(targetY - currentY) < 0.0008;
+			if (settled) {
+				currentX = targetX;
+				currentY = targetY;
+				applyFrame(currentX, currentY);
+				if (!hovering) hero.removeAttribute('data-hero-hover');
+				frameId = 0;
+				return;
+			}
+			frameId = requestAnimationFrame(tick);
+		};
+
+		const startLoop = () => {
+			if (!frameId) frameId = requestAnimationFrame(tick);
+		};
+
+		const resetTilt = () => {
+			hovering = false;
+			targetX = 0.5;
+			targetY = 0.5;
+			if (reducedMotion.matches) {
+				cancelAnimationFrame(frameId);
+				frameId = 0;
+				hero.removeAttribute('data-hero-hover');
+			} else {
+				startLoop();
+			}
+		};
+
 		const syncMotion = () => {
 			control.hidden = reducedMotion.matches;
 			resetTilt();
@@ -162,16 +214,12 @@ const feed = await Promise.all(updates.map(async (update) => ({
 		control.addEventListener('pointermove', (event) => {
 			if (event.pointerType === 'touch' || reducedMotion.matches) return;
 			const rect = control.getBoundingClientRect();
-			const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-			const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-			hero.style.setProperty('--hero-perspective', `${perspectiveFor(rect.width)}px`);
-			hero.style.setProperty('--hero-shift-x', `${(0.5 - x) * 6.4}%`);
-			hero.style.setProperty('--hero-shift-y', `${(0.5 - y) * 11}%`);
-			hero.style.setProperty('--hero-pitch', `${(0.5 - y) * 22}deg`);
-			hero.style.setProperty('--hero-yaw', `${(x - 0.5) * 16}deg`);
-			hero.style.setProperty('--hero-light-x', `${x * 100}%`);
-			hero.style.setProperty('--hero-light-y', `${y * 100}%`);
+			widthCache = rect.width;
+			targetX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+			targetY = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+			hovering = true;
 			hero.setAttribute('data-hero-hover', '');
+			startLoop();
 		});
 		control.addEventListener('pointerleave', resetTilt);
 
@@ -182,9 +230,9 @@ const feed = await Promise.all(updates.map(async (update) => ({
 			const perspective = perspectiveFor(control.clientWidth);
 			tilt = art.animate([
 				{ transform: resting },
-				{ transform: `translate(2.5%, -5%) perspective(${perspective}px) rotateY(-8deg) rotateX(11deg) scale(1.24)`, offset: 0.46 },
+				{ transform: `translate(1.8%, -3.5%) perspective(${perspective}px) rotateY(-6deg) rotateX(9deg) scale(1.16)`, offset: 0.44 },
 				{ transform: resting },
-			], { duration: 520, easing: 'ease-in-out' });
+			], { duration: 560, easing: 'cubic-bezier(.16, 1, .3, 1)' });
 		});
 	}
 </script>

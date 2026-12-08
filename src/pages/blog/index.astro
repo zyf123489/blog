@@ -18,53 +18,59 @@ for (const post of posts) {
 ---
 
 <BlogLayout title="技术文章" active="archive">
-	{posts.length === 0 ? (
-		<section class="blog-section">
-			<h1>技术文章</h1>
-			<p>暂未发布文章。</p>
-		</section>
-	) : (
-	<div class="blog-archive" data-archive>
-		<h1 class="blog-visually-hidden">技术文章</h1>
-		<div class="blog-filters" aria-label="按标签筛选" role="group" hidden>
-			<button type="button" data-tag="" aria-pressed="true">全部</button>
-			{tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{tag}</button>)}
-		</div>
-		<div class="blog-timeline">
-			{[...groups].map(([year, entries]) => (
-				<section data-year aria-label={`${year} 年`}>
-					<h2 class="blog-year">
-						<span>{year}</span><i aria-hidden="true"></i><span class="blog-year-count" data-year-count>{entries.length} 篇文章</span>
-					</h2>
-					<ul>
-						{entries.map((post) => {
-							const url = blogPostUrl(post);
-							const title = getEntryTitle(post);
-							const date = toDateString(post.data.pubDate);
-							const platforms = post.data.platformLinks;
-							return (
-								<li class="blog-timeline-row" data-tags={JSON.stringify(post.data.tags)}>
-									<a class="blog-timeline-post" href={url}>
-										<time datetime={date}>{date.slice(5)}</time>
-										<span class="blog-dot" aria-hidden="true"></span>
-										<span class="blog-post-title" data-blog-post-title={url}>{title}</span>
-									</a>
-									{platforms?.length ? (
-											<div class="blog-platform-links" role="group" aria-label={`${title} · 平台链接`}>
-											{platforms.map(({ label, url: platformUrl }) => (
-													<a href={platformUrl} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a>
-											))}
-										</div>
-									) : <span class="blog-row-tags">{post.data.tags.join(' · ')}</span>}
-								</li>
-							);
-						})}
-					</ul>
-				</section>
-			))}
-		</div>
-	</div>
-	)}
+	<section class="blog-archive" data-archive>
+		<h1 class="blog-page-title">技术文章</h1>
+		{posts.length === 0 ? (
+			<p class="blog-empty-note">技术笔记与长文正在整理中，稍后发布。</p>
+		) : (
+			<>
+				{tags.length > 0 && (
+					<div class="blog-filters" aria-label="按标签筛选" role="group" hidden>
+						<button type="button" data-tag="" aria-pressed="true">全部</button>
+						{tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">#{tag}</button>)}
+					</div>
+				)}
+				<div class="blog-timeline">
+					{[...groups].map(([year, entries]) => (
+						<section class="blog-year-group" data-year aria-label={`${year} 年`}>
+							<h2 class="blog-year">
+								<span>{year}</span>
+								<span class="blog-year-count" data-year-count>{entries.length} 篇</span>
+							</h2>
+							<ul>
+								{entries.map((post) => {
+									const url = blogPostUrl(post);
+									const title = getEntryTitle(post);
+									const date = toDateString(post.data.pubDate);
+									const platforms = post.data.platformLinks;
+									return (
+										<li class="blog-timeline-row" data-tags={JSON.stringify(post.data.tags)}>
+											<a class="blog-timeline-post" href={url}>
+												<time datetime={date}>{date.slice(5)}</time>
+												<span class="blog-post-title" data-blog-post-title={url}>{title}</span>
+											</a>
+											{platforms?.length ? (
+												<div class="blog-platform-links" role="group" aria-label={`${title} · 平台链接`}>
+													{platforms.map(({ label, url: platformUrl }) => (
+														<a href={platformUrl} target="_blank" rel="noopener noreferrer">
+															<span>{label}</span>
+															<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+														</a>
+													))}
+												</div>
+											) : (
+												post.data.tags.length > 0 && <span class="blog-row-tags">{post.data.tags.join(' · ')}</span>
+											)}
+										</li>
+									);
+								})}
+							</ul>
+						</section>
+					))}
+				</div>
+			</>
+		)}
+	</section>
 </BlogLayout>
 
 <script>
@@ -92,7 +98,7 @@ for (const post of posts) {
 					row.hidden = Boolean(tag) && !tags.includes(tag);
 					if (!row.hidden) visible += 1;
 				}
-				count.textContent = `${visible} 篇文章`;
+				count.textContent = `${visible} 篇`;
 				section.hidden = visible === 0;
 			}
 		}
@@ -113,8 +119,8 @@ for (const post of posts) {
 				filterAnimation?.cancel();
 				if (!reducedMotion.matches) {
 					filterAnimation = timeline.animate(
-						[{ opacity: 0.6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
-						{ duration: 180, easing: 'ease-out' },
+						[{ opacity: 0.55, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+						{ duration: 180, easing: 'cubic-bezier(.22, 1, .36, 1)' },
 					);
 				}
 			});

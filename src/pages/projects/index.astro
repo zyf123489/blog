@@ -1,25 +1,52 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import { site } from '../../config/site';
 import { getProjects, toDateString, projectUrl } from '../../utils/blog';
 
 export const prerender = true;
 
 const projects = (await getProjects()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const { projectLabels } = site;
 ---
 
 <BlogLayout title="项目" active="projects">
 	<section class="blog-section">
-		<h1>项目</h1>
+		<h1 class="blog-page-title">项目</h1>
 		{projects.length > 0 ? (
 			<ul class="blog-projects">
-				{projects.map((project) => (
-					<li>
-						<h2><a href={projectUrl(project)}>{project.data.title}</a></h2>
-						<time datetime={toDateString(project.data.date)}>{toDateString(project.data.date)}</time>
-						<p>{project.data.description}</p>
-					</li>
-				))}
+				{projects.map((project) => {
+					const date = toDateString(project.data.date);
+					const { url, repo, role } = project.data;
+					return (
+						<li>
+							<div class="blog-project-head">
+								<h2><a href={projectUrl(project)}>{project.data.title}</a></h2>
+								<time datetime={date}>{date}</time>
+							</div>
+							{role && <p class="blog-project-role">{role}</p>}
+							<p class="blog-project-desc">{project.data.description}</p>
+							{(url || repo) && (
+								<div class="blog-project-links">
+									{url && (
+										<a href={url} target="_blank" rel="noopener noreferrer">
+											<span>{projectLabels.live}</span>
+											<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+										</a>
+									)}
+									{repo && (
+										<a href={repo} target="_blank" rel="noopener noreferrer">
+											<span>{projectLabels.repo}</span>
+											<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+										</a>
+									)}
+								</div>
+							)}
+						</li>
+					);
+				})}
 			</ul>
-		) : <p>暂未发布项目。</p>}
+		) : (
+			<p class="blog-empty-note">项目回顾与开源实验正在整理中，稍后发布。</p>
+		)}
 	</section>
 </BlogLayout>

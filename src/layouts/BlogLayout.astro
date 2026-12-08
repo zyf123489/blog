@@ -14,10 +14,10 @@ const { title, active } = Astro.props;
 const { description } = site;
 const favicon = await getImage({ src: avatar, width: 32, height: 32, format: 'png' });
 const nav = [
-	{ id: 'home', label: '动态', href: '/', icon: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M9 21v-7h6v7' },
-	{ id: 'archive', label: '技术文章', href: '/blog/', icon: 'M6 3h9l4 4v14H5V3z M14 3v5h5 M8 12h8 M8 16h8' },
-	{ id: 'projects', label: '项目', href: '/projects/', icon: 'M3 7V5h6l2 2h10v13H3z' },
-	{ id: 'about', label: '关于我', href: '/about/', icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z' },
+	{ id: 'home', label: '动态', href: '/' },
+	{ id: 'archive', label: '技术文章', href: '/blog/' },
+	{ id: 'projects', label: '项目', href: '/projects/' },
+	{ id: 'about', label: '关于我', href: '/about/' },
 ];
 ---
 
@@ -28,6 +28,7 @@ const nav = [
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
+		<link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 		<title>{title} | {site.title}</title>
 		<script is:inline>
 			try {
@@ -66,31 +67,31 @@ const nav = [
 		</script>
 	</head>
 	<body>
-		<a class="blog-skip" href="#blog-main">跳到内容</a>
-		<div class:list={['blog-shell', { 'blog-shell-home': active === 'home' }]}>
-			<aside class="blog-sidebar">
-				<div class="blog-brand-row">
-					<a class="blog-brand" href="/">
-						<BlogAvatar />
-						<span>{site.title}</span>
-					</a>
-					<button type="button" class="blog-theme" data-blog-theme aria-label="切换明暗主题" aria-pressed="false" hidden>
-						<svg class="blog-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" /></svg>
-						<svg class="blog-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
-					</button>
-				</div>
+		<a class="blog-skip" href="#blog-main">跳到主要内容</a>
+		<div class="blog-column">
+			<header class="blog-header">
+				<a class="blog-brand" href="/">
+					<BlogAvatar />
+					<span>{site.title}</span>
+				</a>
 				<nav class="blog-nav" aria-label="博客导航">
-					{nav.map(({ id, label, href, icon }) => (
+					{nav.map(({ id, label, href }) => (
 						<a href={href} aria-current={active === id ? 'page' : undefined}>
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
 							{label}
 						</a>
 					))}
 				</nav>
-			</aside>
+				<button type="button" class="blog-theme" data-blog-theme aria-label="切换明暗主题" aria-pressed="false" hidden>
+					<svg class="blog-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z" /></svg>
+					<svg class="blog-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+				</button>
+			</header>
 			<main id="blog-main" class="blog-main">
 				<slot />
 			</main>
+			<footer class="blog-footer">
+				<span>© {new Date().getFullYear()} {site.name}</span>
+			</footer>
 		</div>
 	</body>
 </html>
