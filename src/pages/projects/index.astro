@@ -11,7 +11,7 @@ const { projectLabels } = site;
 
 <BlogLayout title="项目" active="projects">
 	<section class="blog-section">
-		<h1 class="blog-page-title">项目</h1>
+		<h1>项目</h1>
 		{projects.length > 0 ? (
 			<ul class="blog-projects">
 				{projects.map((project) => {
@@ -19,12 +19,10 @@ const { projectLabels } = site;
 					const { url, repo, role } = project.data;
 					return (
 						<li>
-							<div class="blog-project-head">
-								<h2><a href={projectUrl(project)}>{project.data.title}</a></h2>
-								<time datetime={date}>{date}</time>
-							</div>
+							<h2><a href={projectUrl(project)}>{project.data.title}</a></h2>
+							<time datetime={date}>{date}</time>
 							{role && <p class="blog-project-role">{role}</p>}
-							<p class="blog-project-desc">{project.data.description}</p>
+							<p>{project.data.description}</p>
 							{(url || repo) && (
 								<div class="blog-project-links">
 									{url && (
@@ -46,7 +44,7 @@ const { projectLabels } = site;
 				})}
 			</ul>
 		) : (
-			<p class="blog-empty-note">项目回顾与开源实验正在整理中，稍后发布。</p>
+			<p>项目回顾与开源实验正在整理中，稍后发布。</p>
 		)}
 	</section>
 </BlogLayout>
