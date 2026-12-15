@@ -7,7 +7,7 @@ import '../styles/blog.css';
 
 interface Props {
 	title: string;
-	active: 'home' | 'archive' | 'projects' | 'about';
+	active: 'home' | 'archive' | 'projects' | 'about' | 'studio';
 }
 
 const { title, active } = Astro.props;
@@ -37,6 +37,10 @@ const nav = [
 		</script>
 		<script is:inline>
 			let activeTitleTransition;
+			let clickedTitle;
+			document.addEventListener('click', event => {
+				clickedTitle = event.target.closest('a')?.querySelector('[data-blog-post-title]');
+			});
 
 			function sharePostTitle(transition, otherUrl) {
 				if (!transition || !otherUrl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -44,9 +48,9 @@ const nav = [
 				if (other.origin !== location.origin) return;
 				const path = other.pathname.replace(/\/?$/, '/');
 				const isPostList = path === '/' || path === '/blog/';
-				const title = document.querySelector(isPostList
-					? 'h1[data-blog-post-title]'
-					: `[data-blog-post-title="${CSS.escape(path)}"]`);
+				const title = clickedTitle?.isConnected && clickedTitle.dataset.blogPostTitle === path
+					? clickedTitle
+					: document.querySelector(isPostList ? 'h1[data-blog-post-title]' : `[data-blog-post-title="${CSS.escape(path)}"]`);
 				if (!title) return;
 
 				activeTitleTransition?.title.removeAttribute('data-blog-title-transition');
@@ -67,7 +71,7 @@ const nav = [
 	</head>
 	<body>
 		<a class="blog-skip" href="#blog-main">跳到主要内容</a>
-		<div class:list={['blog-shell', { 'blog-shell-home': active === 'home' }]}>
+		<div class:list={['blog-shell', { 'blog-shell-home': active === 'home', 'studio-shell': active === 'studio' }]}>
 			<aside class="blog-sidebar">
 				<div class="blog-brand-row">
 					<a class="blog-brand" href="/">
@@ -79,7 +83,7 @@ const nav = [
 						<svg class="blog-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
 					</button>
 				</div>
-				<nav class="blog-nav" aria-label="博客导航">
+				<nav class="blog-nav" aria-label="博客导航" hidden={active === 'studio'}>
 					{nav.map(({ id, label, href, icon }) => (
 						<a href={href} aria-current={active === id ? 'page' : undefined}>
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>

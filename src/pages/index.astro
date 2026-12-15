@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import BlogAvatar from '../components/BlogAvatar.astro';
 import BlogPhotoViewer from '../components/BlogPhotoViewer.astro';
+import UpdateTemplate from '../components/UpdateTemplate.astro';
 import BlogLayout from '../layouts/BlogLayout.astro';
 import banner from '../assets/blog/rem-banner-v2.png';
 import flight from '../assets/updates/2026-12-07-team-outing/01-flight.jpg';
@@ -81,6 +82,7 @@ const feed = await Promise.all(updates.map(async (update) => ({
 	</header>
 	<div class:list={['blog-home', { 'blog-home-with-recent': recentPosts.length > 0 }]}>
 		<section class="blog-feed" aria-label="最近动态">
+			<div id="feed-error" role="status" hidden>未能加载最新动态。<button type="button">重新加载</button></div>
 			{updates.length === 0 && <p class="blog-feed-empty">暂无动态。</p>}
 			{feed.map(({ date, paragraphs, photo, photos, link }) => (
 				<article class="blog-feed-entry">
@@ -139,10 +141,12 @@ const feed = await Promise.all(updates.map(async (update) => ({
 			</section>
 		)}
 	</div>
-	{updates.some(({ photo, photos }) => photo || photos?.length) && <BlogPhotoViewer />}
+	<UpdateTemplate />
+	<BlogPhotoViewer />
 </BlogLayout>
 
 <script>
+	import '../updates/feed';
 	const hero = document.querySelector<HTMLElement>('[data-blog-hero]');
 	const art = hero?.querySelector<HTMLElement>('.blog-hero-art');
 	const control = hero?.querySelector<HTMLButtonElement>('.blog-hero-motion');

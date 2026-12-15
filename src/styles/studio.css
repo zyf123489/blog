@@ -1,0 +1,32 @@
+.blog-shell.studio-shell { display: block; max-width: 680px; margin: clamp(0px, 6vw, 56px) auto; min-height: 0; }
+.studio-shell .blog-sidebar { display: block; border-radius: 6px 6px 0 0; padding: 0 24px; }
+.studio-shell .blog-main { border-radius: 0 0 6px 6px; min-height: 0; padding: 28px 24px; }
+#composer fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.studio-heading, #composer footer, .tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.studio-heading h1 { margin: 0; font-size: 1.375rem; }
+#composer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; background: none; border: 0; border-radius: 6px; padding: 0 8px; color: var(--accent); }
+#composer button:enabled:hover, #composer button[aria-expanded=true] { background: var(--tint); }
+#composer button:disabled { cursor: not-allowed; opacity: .55; }
+#composer #publish { background: var(--accent-strong); color: white; min-width: 80px; }
+#composer #publish:enabled:hover { filter: brightness(.9); }
+#composer :is(textarea, input, select) { font: inherit; color: inherit; background: var(--surface); width: 100%; min-width: 0; border: 1px solid var(--muted); border-radius: 6px; padding: 10px; caret-color: var(--accent); }
+#composer textarea { display: block; margin: 24px 0 12px; line-height: 1.75; resize: vertical; border: none; padding: 0; }
+#composer ::placeholder { color: var(--muted); opacity: 1; }
+.tools { justify-content: flex-start; border-block: 1px solid var(--border); padding-block: 6px; }
+.tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); padding-top: 12px; font-size: 1.25rem; }
+#composer footer { margin-top: 16px; color: var(--muted); }
+#counter { font-size: .875rem; font-variant-numeric: tabular-nums; }
+#composer [role=status]:not(:empty) { margin-top: 8px; }
+#view-update { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+#link-fields :is(input, select) { margin-top: 12px; }
+#photos { margin: 0; padding: 0; list-style: none; }
+#photos li { display: grid; grid-template-columns: min(26%, 88px) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+#photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+#photos button { font-size: .875rem; }
+@media (width <= 680px) {
+	.blog-shell.studio-shell { margin: 0; }
+	.studio-shell .blog-sidebar, .studio-shell .blog-main { padding-inline: 16px; border-radius: 0; }
+	.studio-shell .blog-main { min-height: calc(100svh - 64px); padding-top: 20px; }
+	.tools { gap: 4px; }
+}

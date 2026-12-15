@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 .impeccable/
+.wrangler/
+.dev.vars*
+wrangler.production.jsonc

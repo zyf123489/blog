@@ -1,0 +1,13 @@
+---
+import BlogAvatar from './BlogAvatar.astro';
+import { site } from '../config/site';
+---
+<template id="update-template">
+	<article class="blog-feed-entry">
+		<header class="blog-author">
+			<BlogAvatar />
+			<div><span>{site.name}</span><time></time></div>
+		</header>
+		<div class="blog-feed-copy" data-photo-gallery></div>
+	</article>
+</template>

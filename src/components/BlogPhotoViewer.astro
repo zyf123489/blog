@@ -92,39 +92,36 @@
 			});
 		}
 
-		for (const gallery of document.querySelectorAll('[data-photo-gallery]')) {
-			const links = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-photo-link]')];
-			for (const link of links) link.setAttribute('aria-haspopup', 'dialog');
-
-			gallery.addEventListener('click', (event) => {
-				if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-				const trigger = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('[data-photo-link]');
-				if (!trigger || !links.includes(trigger)) return;
-
-				event.preventDefault();
-				origin = { link: trigger, left: window.scrollX, top: window.scrollY };
-				photos = links;
-				buttons = photos.map((photo, index) => {
-					const thumbnail = photo.querySelector('img');
-					const button = document.createElement('button');
-					button.type = 'button';
-					button.setAttribute('aria-label', `查看第 ${index + 1} 张照片 ${thumbnail?.alt ?? ''}`.trim());
-					if (thumbnail) {
-						const preview = new Image();
-						preview.alt = '';
-						preview.src = thumbnail.currentSrc || thumbnail.src;
-						button.append(preview);
-					}
-					button.addEventListener('click', () => showPhoto(index, true));
-					return button;
-				});
-				thumbs.replaceChildren(...buttons);
-				previous.hidden = next.hidden = thumbs.hidden = photos.length < 2;
-				viewer.showModal();
-				showPhoto(photos.indexOf(trigger), false);
-				animateOpenFrom(trigger);
+		for (const link of document.querySelectorAll('[data-photo-link]')) link.setAttribute('aria-haspopup', 'dialog');
+		document.addEventListener('click', (event) => {
+			if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			const trigger = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('[data-photo-link]');
+			if (!trigger) return;
+			const gallery = trigger.closest('[data-photo-gallery]');
+			if (!gallery) return;
+			event.preventDefault();
+			origin = { link: trigger, left: window.scrollX, top: window.scrollY };
+			photos = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-photo-link]')];
+			buttons = photos.map((photo, index) => {
+				const thumbnail = photo.querySelector('img');
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.setAttribute('aria-label', `查看第 ${index + 1} 张照片 ${thumbnail?.alt ?? ''}`.trim());
+				if (thumbnail) {
+					const preview = new Image();
+					preview.alt = '';
+					preview.src = thumbnail.currentSrc || thumbnail.src;
+					button.append(preview);
+				}
+				button.addEventListener('click', () => showPhoto(index, true));
+				return button;
 			});
-		}
+			thumbs.replaceChildren(...buttons);
+			previous.hidden = next.hidden = thumbs.hidden = photos.length < 2;
+			viewer.showModal();
+			showPhoto(photos.indexOf(trigger), false);
+			animateOpenFrom(trigger);
+		});
 
 		previous.addEventListener('click', () => showPhoto(current - 1, true));
 		next.addEventListener('click', () => showPhoto(current + 1, true));
@@ -196,7 +193,7 @@
 		gap: 0.625rem;
 	}
 	.photo-viewer-display :global(img) { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; border-radius: 6px; object-fit: contain; }
-	.photo-viewer-caption { margin: 0; font-size: 0.8125rem; color: #9aa5be; }
+	.photo-viewer-caption { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 0.8125rem; color: #9aa5be; }
 	.photo-viewer-button {
 		display: grid;
 		place-items: center;
